@@ -1,0 +1,583 @@
+<!-- 
+[ CodeRefine ⚙️ ] (AI-Powered Code Improver & Analyzer)
+Built & Designed (QuantumSenpai)
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRefine - Code Improver Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .language-select {
+            margin-bottom: 1rem;
+        }
+        
+        .language-select label {
+            display: block;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        select {
+            width: 100%;
+            padding: 0.7rem;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: white;
+            color: #333;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        textarea {
+            width: 100%;
+            height: 400px;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-improve {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-improve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-improve:active {
+            transform: translateY(0);
+        }
+        
+        .btn-copy {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-copy:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-clear {
+            background: #ff6b6b;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+        
+        .suggestions-section {
+            grid-column: 1 / -1;
+            display: none;
+        }
+        
+        .suggestions-section.active {
+            display: block;
+        }
+        
+        .suggestion-item {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .suggestion-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+        
+        .suggestion-item h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .suggestion-item p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 0.8rem;
+        }
+        
+        .code-example {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 0.8rem 0;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+        
+        .copy-feedback {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #667eea;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: none;
+            animation: slideUp 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .copy-feedback.show {
+            display: block;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" style="color: white; text-decoration: none; font-size: 0.9rem; margin-bottom: 1rem; display: inline-block; opacity: 0.9;">← Back to Home</a>
+            <h1>✨ CodeRefine</h1>
+            <p>Transform your code into cleaner, more efficient, and professional-grade code</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="section">
+                <h2>📝 Your Code</h2>
+                
+                <div class="language-select">
+                    <label for="language">Select Language:</label>
+                    <select id="language">
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="java">Java</option>
+                        <option value="cpp">C++</option>
+                        <option value="csharp">C#</option>
+                    </select>
+                </div>
+                
+                <textarea id="inputCode" placeholder="Paste your code here..."></textarea>
+                
+                <div class="button-group">
+                    <button class="btn btn-improve" onclick="improveCode()">🚀 Improve Code</button>
+                    <button class="btn btn-clear" onclick="clearInput()">Clear</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>✅ Improved Code</h2>
+                
+                <div id="outputContainer">
+                    <div class="empty-state">
+                        <p>Improved code will appear here...</p>
+                    </div>
+                </div>
+                
+                <div class="button-group" id="copyButtonGroup" style="display: none;">
+                    <button class="btn btn-copy" onclick="copyToClipboard()">📋 Copy Code</button>
+                </div>
+            </div>
+            
+            <!-- Suggestions Section -->
+            <div class="suggestions-section" id="suggestionsSection">
+                <div class="section">
+                    <h2>💡 Analysis & Suggestions</h2>
+                    <div id="statsContainer"></div>
+                    <div id="suggestionsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="copy-feedback" id="copyFeedback">✓ Code copied to clipboard!</div>
+    
+    <script>
+        let improvedCode = '';
+        
+        function improveCode() {
+            const inputCode = document.getElementById('inputCode').value.trim();
+            const language = document.getElementById('language').value;
+            
+            if (!inputCode) {
+                alert('Please paste some code first!');
+                return;
+            }
+            
+            const outputContainer = document.getElementById('outputContainer');
+            outputContainer.innerHTML = '<div class="loading active"><div class="spinner"></div><p>Analyzing your code...</p></div>';
+            
+            setTimeout(() => {
+                const analysis = analyzeCode(inputCode, language);
+                displayResults(analysis);
+            }, 1500);
+        }
+        
+        function analyzeCode(code, language) {
+            // Code improvement logic
+            let improvedCode = code;
+            let suggestions = [];
+            let readabilityScore = 70;
+            let performanceScore = 75;
+            let bestPracticesScore = 65;
+            
+            
+            if (code.match(/var\s+[a-z]\s*=/gi)) {
+                suggestions.push({
+                    title: '📌 Use Descriptive Variable Names',
+                    issue: 'Single-letter variables like "x", "y" are hard to understand',
+                    solution: 'Use meaningful names: x → userAge, count → totalItems',
+                    example: 'let userAge = 25; // Better than: let x = 25;'
+                });
+                readabilityScore -= 10;
+                improvedCode = improvedCode.replace(/\bvar\s+([a-z])\s*=/gi, 'let descriptiveVar_$1 =');
+            }
+            
+            if (code.match(/\/\/.*?loop|\/\/.*?check|\/\/.*?process/gi)) {
+                suggestions.push({
+                    title: '💬 Reduce Obvious Comments',
+                    issue: 'Comments like "// loop" or "// check" state the obvious',
+                    solution: 'Write code that explains itself, or use comments for "why", not "what"',
+                    example: 'for (let item of items) { // Process each item } → variable names should be clear'
+                });
+                improvedCode = improveComments(improvedCode);
+            }
+            
+            if (code.split('\n').length > 30) {
+                suggestions.push({
+                    title: '🔍 Function Too Long',
+                    issue: `Your code has ${code.split('\n').length} lines. Long functions are hard to test and maintain.`,
+                    solution: 'Break it into smaller, single-responsibility functions',
+                    example: 'Instead of one 50-line function, split into validateInput(), processData(), formatOutput()'
+                });
+                readabilityScore -= 15;
+                bestPracticesScore -= 10;
+            }
+            
+            if (!code.match(/^\s{4}/m) && !code.match(/^\t/m)) {
+                suggestions.push({
+                    title: '✨ Improve Code Formatting',
+                    issue: 'Inconsistent indentation makes code hard to read',
+                    solution: 'Use consistent 4-space indentation',
+                    example: getLanguageExample(language)
+                });
+                readabilityScore -= 5;
+                improvedCode = improveFormatting(improvedCode);
+            }
+            
+            if (code.match(/(.+)\s*\n\s*\1/)) {
+                suggestions.push({
+                    title: '🔄 Avoid Code Repetition (DRY)',
+                    issue: 'Same code appears multiple times',
+                    solution: 'Extract repeated code into a reusable function',
+                    example: 'Create: function validateEmail(email) { ... } instead of repeating validation'
+                });
+                bestPracticesScore -= 15;
+            }
+            
+            if (!code.match(/try|catch|throw|Error|exception|if.*error/i)) {
+                suggestions.push({
+                    title: '⚠️ Add Error Handling',
+                    issue: 'No error handling or validation present',
+                    solution: 'Add try-catch blocks or if-statements to handle edge cases',
+                    example: 'try { /* your code */ } catch (error) { console.error(error); }'
+                });
+                bestPracticesScore -= 20;
+            }
+            
+            if (language === 'python') {
+                if (!code.includes('"""') && !code.includes("'''")) {
+                    suggestions.push({
+                        title: '📚 Add Docstrings',
+                        issue: 'Python functions should have docstrings',
+                        solution: 'Add docstrings to describe function purpose, parameters, and return value',
+                        example: 'def add(a, b):\n    """Returns sum of two numbers."""\n    return a + b'
+                    });
+                }
+            }
+            
+            return {
+                improvedCode: improvedCode,
+                suggestions: suggestions,
+                scores: {
+                    readability: Math.max(70, readabilityScore),
+                    performance: Math.max(75, performanceScore),
+                    bestPractices: Math.max(65, bestPracticesScore)
+                }
+            };
+        }
+        
+        function improveComments(code) {
+            return code
+                .replace(/\/\/\s*(loop|check|process|validate|calculate)/gi, '// Better: clear variable names explain this')
+                .replace(/\/\/\s*\d+\s*(do|is|set)/gi, '');
+        }
+        
+        function improveFormatting(code) {
+            return code
+                .split('\n')
+                .map(line => '    ' + line.trim())
+                .join('\n');
+        }
+        
+        function getLanguageExample(lang) {
+            const examples = {
+                python: 'def calculate_total(items):\n    """Calculate total price."""\n    return sum(item.price for item in items)',
+                javascript: 'function calculateTotal(items) {\n    return items.reduce((sum, item) => sum + item.price, 0);\n}',
+                java: 'public int calculateTotal(List<Item> items) {\n    return items.stream().mapToInt(Item::getPrice).sum();\n}',
+                cpp: 'int calculateTotal(vector<int> prices) {\n    return accumulate(prices.begin(), prices.end(), 0);\n}',
+                csharp: 'public int CalculateTotal(List<int> prices) {\n    return prices.Sum();\n}'
+            };
+            return examples[lang] || 'Properly formatted and indented code';
+        }
+        
+        function displayResults(analysis) {
+            improvedCode = analysis.improvedCode;
+            
+            // Display improved code
+            const outputContainer = document.getElementById('outputContainer');
+            outputContainer.innerHTML = `<div class="code-example">${escapeHtml(improvedCode)}</div>`;
+            document.getElementById('copyButtonGroup').style.display = 'flex';
+            
+            // Display suggestions
+            const suggestionsSection = document.getElementById('suggestionsSection');
+            suggestionsSection.classList.add('active');
+            
+            // Display stats
+            const statsContainer = document.getElementById('statsContainer');
+            const scores = analysis.scores;
+            statsContainer.innerHTML = `
+                <div class="stats">
+                    <div class="stat-card">
+                        <span class="stat-value">${scores.readability}%</span>
+                        <span class="stat-label">Readability</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">${scores.performance}%</span>
+                        <span class="stat-label">Performance</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">${scores.bestPractices}%</span>
+                        <span class="stat-label">Best Practices</span>
+                    </div>
+                </div>
+            `;
+            
+            // Display suggestions
+            const suggestionsContainer = document.getElementById('suggestionsContainer');
+            if (analysis.suggestions.length > 0) {
+                suggestionsContainer.innerHTML = analysis.suggestions.map(sugg => `
+                    <div class="suggestion-item">
+                        <h4>${sugg.title}</h4>
+                        <p><strong>Issue:</strong> ${sugg.issue}</p>
+                        <p><strong>Solution:</strong> ${sugg.solution}</p>
+                        <div class="code-example">${escapeHtml(sugg.example)}</div>
+                    </div>
+                `).join('');
+            } else {
+                suggestionsContainer.innerHTML = '<div class="empty-state"><p>✓ Your code looks great! No major suggestions.</p></div>';
+            }
+        }
+        
+        function copyToClipboard() {
+            navigator.clipboard.writeText(improvedCode).then(() => {
+                const feedback = document.getElementById('copyFeedback');
+                feedback.classList.add('show');
+                setTimeout(() => feedback.classList.remove('show'), 2000);
+            });
+        }
+        
+        function clearInput() {
+            document.getElementById('inputCode').value = '';
+            document.getElementById('outputContainer').innerHTML = '<div class="empty-state"><p>Improved code will appear here...</p></div>';
+            document.getElementById('suggestionsSection').classList.remove('active');
+            document.getElementById('copyButtonGroup').style.display = 'none';
+        }
+        
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
